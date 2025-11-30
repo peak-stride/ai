@@ -1,0 +1,53 @@
+---
+config:
+  theme: mc
+  layout: elk
+---
+flowchart TB
+ subgraph Training_Domain["Training Domain"]
+    direction TB
+        TrainAg["Training Agent"]
+        StravaTool("Strava MCP Tool")
+        StravaBin["Strava MCP Server<br>Binary / JSON-RPC"]
+  end
+ subgraph Nutrition_Domain["Nutrition Domain"]
+    direction TB
+        NutriAg["Nutrition Agent"]
+        SearchTool("Google Search Tool")
+  end
+ subgraph PeakStride_System["PeakStride AI System"]
+    direction TB
+        ContextNote["Context Injection<br>1. Gemini API Key / Model<br>2. Strava Token"]
+        Orch["Orchestrator Agent"]
+        SessionMem["Session Memory<br>Athlete Profile"]
+        Training_Domain
+        Nutrition_Domain
+  end
+    User(["User / Athlete"]) -- Query --> Orch
+    Orch <-- Read/Write --> SessionMem
+    ContextNote -. Gemini API Key / Model .-> Orch
+    ContextNote -. Strava Auth Token .-> StravaTool
+    Orch -- Delegates --> TrainAg & NutriAg
+    Orch -- Synthesizes --> User
+    TrainAg -- Calls --> StravaTool
+    StravaTool <-- Stdio --> StravaBin
+    StravaBin <-- HTTP + Token --> StravaAPI[("Strava API")]
+    NutriAg -- Calls --> SearchTool
+    SearchTool <-- Search --> GoogleAPI[("Google Search API")]
+
+     TrainAg:::agent
+     StravaTool:::tool
+     StravaBin:::tool
+     NutriAg:::agent
+     SearchTool:::tool
+     ContextNote:::context
+     Orch:::agent
+     SessionMem:::memory
+     StravaAPI:::external
+     GoogleAPI:::external
+    classDef actor fill:#f9f,stroke:#333,stroke-width:2px
+    classDef agent fill:#e1f5fe,stroke:#0277bd,stroke-width:2px,rx:10
+    classDef tool fill:#fff9c4,stroke:#fbc02d,stroke-width:2px,stroke-dasharray: 5 5
+    classDef external fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,shape:cyl
+    classDef memory fill:#f3e5f5,stroke:#7b1fa2,stroke-width:2px,shape:note
+    classDef context fill:#eeeeee,stroke:#9e9e9e,stroke-width:1px,stroke-dasharray: 4 2
